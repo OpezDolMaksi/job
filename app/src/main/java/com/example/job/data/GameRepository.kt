@@ -2,7 +2,7 @@ package com.example.job.data
 
 import kotlinx.coroutines.flow.Flow
 
-class `GameRepository.kt`(private val gameDao: GameDao) {
+class GameRepository(private val gameDao: GameDao) {
     val allGames: Flow<List<GameEntity>> = gameDao.getAllGames()
 
     fun getGameById(id: Long): Flow<GameEntity?> = gameDao.getGameById(id)
