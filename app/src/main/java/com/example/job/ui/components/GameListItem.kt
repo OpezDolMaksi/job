@@ -1,17 +1,16 @@
 package com.example.job.ui.components
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.job.data.GameEntity
 
 @Composable
@@ -29,6 +28,16 @@ fun GameListItem(game: GameEntity, onClick: () -> Unit) {
                     Text(text = "Оценка: ${game.rating}/5", style = MaterialTheme.typography.bodySmall)
                 }
             }
+            Spacer(modifier = Modifier.width(16.dp))
+            // Добавляем картинку
+            AsyncImage(
+                model = game.imageUrl,
+                contentDescription = game.title,
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.Crop
+            )
         }
     }
 }
