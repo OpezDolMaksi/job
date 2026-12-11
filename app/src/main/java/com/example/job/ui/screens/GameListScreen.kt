@@ -7,9 +7,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.*
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,6 +40,13 @@ fun GameListScreen(
 ) {
     val games by viewModel.games.collectAsStateWithLifecycle()
 
+    // Состояние загрузки
+    var isLoading by remember { mutableStateOf(true) }
+    LaunchedEffect(games) {
+        // Как только база данных ответит (даже пустым списком), выключаем загрузку
+        isLoading = false
+    }
+
     Scaffold(
         topBar = { TopAppBar(title = { Text("Мои игры") }) },
         floatingActionButton = {
@@ -38,13 +55,12 @@ fun GameListScreen(
             }
         }
     ) { padding ->
-        if (games.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
+        if (isLoading) {
+            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        } else if (games.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Text("Нет игр. Добавьте первую!")
             }
         } else {
