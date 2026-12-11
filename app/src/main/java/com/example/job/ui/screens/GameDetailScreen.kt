@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -28,11 +29,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import coil.compose.AsyncImage
 import com.example.job.ui.GameViewModel
 import com.example.job.ui.components.RatingBar
 
@@ -46,7 +50,7 @@ fun GameDetailScreen(
     )
 ) {
     val game by viewModel.getGameById(gameId).collectAsStateWithLifecycle(initialValue = null)
-    var showDeleteDialog by remember { mutableStateOf(false) } // Состояние для диалога
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -72,6 +76,20 @@ fun GameDetailScreen(
                     .padding(16.dp)
                     .verticalScroll(rememberScrollState())
             ) {
+                // ДОБАВИЛИ КАРТИНКУ СЮДА
+                if (g.imageUrl.isNotBlank()) {
+                    AsyncImage(
+                        model = g.imageUrl,
+                        contentDescription = g.title,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .clip(RoundedCornerShape(12.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
                 Text(g.title, style = MaterialTheme.typography.headlineMedium)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(g.description, style = MaterialTheme.typography.bodyLarge)
@@ -105,7 +123,6 @@ fun GameDetailScreen(
             }
         }
 
-        // Диалог подтверждения удаления
         if (showDeleteDialog && game != null) {
             AlertDialog(
                 onDismissRequest = { showDeleteDialog = false },
