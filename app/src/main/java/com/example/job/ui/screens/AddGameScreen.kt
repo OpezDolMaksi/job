@@ -73,11 +73,17 @@ fun AddGameScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(8.dp))
+            val isTitleError = title.isBlank()
+
             OutlinedTextField(
-                value = imageUrl,
-                onValueChange = { imageUrl = it },
-                label = { Text("URL обложки (картинки)") },
-                modifier = Modifier.fillMaxWidth()
+                value = title,
+                onValueChange = { title = it },
+                label = { Text("Название игры") },
+                modifier = Modifier.fillMaxWidth(),
+                isError = isTitleError,
+                supportingText = {
+                    if (isTitleError) Text("Название не может быть пустым")
+                }
             )
             Spacer(modifier = Modifier.height(16.dp))
             Button(
@@ -85,7 +91,8 @@ fun AddGameScreen(
                     viewModel.addGame(title, description, imageUrl)
                     navController.popBackStack() // Возвращаемся на список
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                enabled = title.isNotBlank()
             ) {
                 Text("Сохранить")
             }
