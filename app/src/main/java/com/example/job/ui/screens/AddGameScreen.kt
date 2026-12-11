@@ -1,33 +1,21 @@
 package com.example.job.ui.screens
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.job.ui.GameViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,6 +28,10 @@ fun AddGameScreen(
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var imageUrl by remember { mutableStateOf("") }
+
+    // Состояния для загрузки
+    var isSearching by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
 
     Scaffold(
         topBar = {
@@ -59,37 +51,67 @@ fun AddGameScreen(
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
-                label = { Text("Название игры") },
-                modifier = Modifier.fillMaxWidth()
-            )
+            // Поле ввода названия с кнопкой поиска
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("Название игры") },
+                    modifier = Modifier.weight(1f),
+                    isError = title.isBlank(),
+                    supportingText = { if (title.isBlank()) Text("Название обязательно") }
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Button(
+                    onClick = {
+                        isSearching = true
+                        coroutineScope.launch {
+                            val foundGame = viewModel.fetchGameFromApi(title)
+                            if (foundGame != null) {
+                                // Автоматически заполняем поля
+                                title = foundGame.title
+                                description = foundGame.description
+                                imageUrl = foundGame.imageUrl
+                            }
+                            isSearching = false
+                        }
+                    },
+                    enabled = title.isNotBlank() && !isSearching,
+                    modifier = Modifier.padding(top = 8.dp)
+                ) {
+                    if (isSearching) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
+                    } else {
+                        Icon(Icons.Default.Search, contentDescription = "Найти")
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(8.dp))
+
             OutlinedTextField(
                 value = description,
                 onValueChange = { description = it },
                 label = { Text("Описание") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 3
             )
+
             Spacer(modifier = Modifier.height(8.dp))
-            val isTitleError = title.isBlank()
 
             OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
-                label = { Text("Название игры") },
-                modifier = Modifier.fillMaxWidth(),
-                isError = isTitleError,
-                supportingText = {
-                    if (isTitleError) Text("Название не может быть пустым")
-                }
+                value = imageUrl,
+                onValueChange = { imageUrl = it },
+                label = { Text("URL обложки (заполняется автоматически)") },
+                modifier = Modifier.fillMaxWidth()
             )
+
             Spacer(modifier = Modifier.height(16.dp))
+
             Button(
                 onClick = {
                     viewModel.addGame(title, description, imageUrl)
-                    navController.popBackStack() // Возвращаемся на список
+                    navController.popBackStack()
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = title.isNotBlank()
